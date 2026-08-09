@@ -5,8 +5,7 @@
 Ans Sohail, Faizan Aslam, Abdul Muqueet
 Faculty of Information Technology, University of Central Punjab, Lahore 54000, Pakistan
 
-<!-- Replace the placeholder below with the Zenodo badge once the first release is archived. -->
-<!-- [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX) -->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21855911.svg)](https://doi.org/10.5281/zenodo.21855911)
 
 This repository is the reproducibility artifact for the paper. It contains the full
 measurement pipeline, the raw result CSVs, the figure and manuscript generators, and

@@ -823,8 +823,8 @@ def body():
       "disclosure is moot, and the defensive guidance is constructive. The study is IRB-exempt as it "
       "involves no human subjects. All scripts, parameter grids, and raw result CSVs are released so the "
       "work can be reproduced or re-run on other hardware, at "
-      "\\url{https://github.com/ans-sq/memory-hardness-limits} (archived on Zenodo; DOI in the "
-      "camera-ready).")
+      "\\url{https://github.com/ans-sq/memory-hardness-limits} and archived at "
+      "\\url{https://doi.org/10.5281/zenodo.21855911}.")
 
     # ---- Conclusion ----
     A("\\section{Conclusion}\\label{sec:conclusion}")

@@ -29,4 +29,9 @@ keywords:
   - honeywords
 license: MIT
 repository-code: "https://github.com/ans-sq/memory-hardness-limits"
+doi: 10.5281/zenodo.21855911
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.21855911
+    description: "Concept DOI (resolves to the latest archived version)"
 year: 2026

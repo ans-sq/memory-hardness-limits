@@ -1217,8 +1217,8 @@ def build_content(doc, S):
         "benchmarks. The hardware-inversion finding is already public, so disclosure is moot, and the defensive "
         "guidance is constructive. The study is IRB-exempt as it involves no human subjects. All scripts, "
         "parameter grids, and raw result CSVs are released so the work can be reproduced or re-run on other "
-        "hardware, at https://github.com/ans-sq/memory-hardness-limits (archived on Zenodo; DOI in the "
-        "camera-ready).")
+        "hardware, at https://github.com/ans-sq/memory-hardness-limits and archived at "
+        "https://doi.org/10.5281/zenodo.21855911.")
 
     # ---------------- XI. Conclusion ---------------- #
     doc.section("Conclusion")
