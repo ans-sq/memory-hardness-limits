@@ -822,15 +822,18 @@ def body():
       "all measurements are local benchmarks. The hardware-inversion finding is already public, so "
       "disclosure is moot, and the defensive guidance is constructive. The study is IRB-exempt as it "
       "involves no human subjects. All scripts, parameter grids, and raw result CSVs are released so the "
-      "work can be reproduced or re-run on other hardware.")
+      "work can be reproduced or re-run on other hardware, at "
+      "\\url{https://github.com/ans-sq/memory-hardness-limits} (archived on Zenodo; DOI in the "
+      "camera-ready).")
 
     # ---- Conclusion ----
     A("\\section{Conclusion}\\label{sec:conclusion}")
     A("Memory-hard password hashing is the right defence against mass trawling and the wrong place to "
       "spend the marginal latency budget against low-budget targeted guessing. We made that boundary "
       "quantitative with a crossover budget $B^*(\\varepsilon)$ measured on 2026 attack hardware, and "
-      "we documented a hardware inversion in which a commodity RTX~4090 out-hashes---and "
-      "out-economises---datacenter accelerators on the very hashes deployers run. At a 250~ms login "
+      "we documented a hardware inversion in which commodity consumer GPUs out-economise datacenter "
+      "accelerators on the very hashes deployers run, and out-hash them outright on fast hashes. At a "
+      "250~ms login "
       f"budget hash choice does not move attacker cost by a cent per account until about "
       f"{I(S['bstar_250_001'])} guesses, far above where PII-conditioned language models already "
       "succeed. The practical guidance is conditional: keep Argon2id or a well-tuned scrypt against "
