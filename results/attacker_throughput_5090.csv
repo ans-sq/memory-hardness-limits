@@ -1,0 +1,21 @@
+scheme,mode,label,params,total_hps,n_devices,valid,source
+bcrypt,3200,OWASP,"{""cost"": 12}",2444.0,1,True,measured
+hashchain,10900,OWASP,"{""iterations"": 600000}",18722.0,1,True,measured
+scrypt,8900,OWASP,"{""N"": 32768, ""r"": 8, ""p"": 1}",3319.0,1,True,measured
+argon2id,34000,OWASP,"{""m_kib"": 65536, ""t"": 3, ""p"": 1}",2187.0,1,True,measured
+hashchain,10900,iso50ms,"{""iterations"": 240000}",46696.0,1,True,measured
+bcrypt,3200,iso50ms,"{""cost"": 10}",9749.0,1,True,measured
+scrypt,8900,iso50ms,"{""N"": 16384, ""r"": 8, ""p"": 1}",9448.0,1,True,measured
+argon2id,34000,iso50ms,"{""m_kib"": 24576, ""t"": 3, ""p"": 1}",7556.0,1,True,measured
+hashchain,10900,iso100ms,"{""iterations"": 480000}",23350.0,1,True,measured
+bcrypt,3200,iso100ms,"{""cost"": 11}",4866.0,1,True,measured
+scrypt,8900,iso100ms,"{""N"": 32768, ""r"": 8, ""p"": 1}",3303.0,1,True,measured
+argon2id,34000,iso100ms,"{""m_kib"": 49152, ""t"": 3, ""p"": 1}",3476.0,1,True,measured
+hashchain,10900,iso250ms,"{""iterations"": 1200000}",9347.0,1,True,extrapolated-pbkdf2-linear
+bcrypt,3200,iso250ms,"{""cost"": 12}",2435.0,1,True,measured
+scrypt,8900,iso250ms,"{""N"": 131072, ""r"": 8, ""p"": 1}",198.0,1,True,measured
+argon2id,34000,iso250ms,"{""m_kib"": 98304, ""t"": 3, ""p"": 1}",1057.0,1,True,measured
+hashchain,10900,iso500ms,"{""iterations"": 2000000}",5608.0,1,True,extrapolated-pbkdf2-linear
+bcrypt,3200,iso500ms,"{""cost"": 13}",1217.0,1,True,measured
+scrypt,8900,iso500ms,"{""N"": 262144, ""r"": 8, ""p"": 1}",36.0,1,True,measured
+argon2id,34000,iso500ms,"{""m_kib"": 196608, ""t"": 3, ""p"": 1}",290.0,1,True,measured

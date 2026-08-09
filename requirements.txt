@@ -1,0 +1,12 @@
+# Core: regenerate the figures, the manuscript, and every reported number from results/.
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+python-docx>=1.1
+bcrypt>=4.0
+argon2-cffi>=25.0
+
+# Optional (only to RE-RUN experiments, not to rebuild the paper):
+#   torch, transformers   -> PassGPT candidate generation (experiments/exp_g2_passgpt.py)
+#   modal                 -> serverless datacenter GPU panel (scripts_gpu/)
+#   hashcat 7.1.2         -> external binary, not a pip package (attacker throughput)

@@ -1,0 +1,22 @@
+hashcat (v7.1.2) starting in backend information mode
+
+CUDA Info:
+==========
+
+CUDA.Version.: 13.0
+
+Backend Device ID #01
+  Name...........: NVIDIA L4
+  Processor(s)...: 58
+  Preferred.Thrd.: 32
+  Clock..........: 2040
+  Memory.Total...: 22563 MB
+  Memory.Free....: 22369 MB
+  Memory.Unified.: 0
+  Local.Memory...: 99 KB
+  PCI.Addr.BDFe..: 0000:4d:00.0
+
+clGetPlatformIDs(): CL_PLATFORM_NOT_FOUND_KHR
+
+nvmlDeviceGetFanSpeed(): Not Supported
+

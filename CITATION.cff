@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this artifact, please cite the paper below."
+title: "The Limits of Memory-Hardness: A Threat-Model-Conditional Cost Analysis of Password Hashing against AI-Augmented and Custom Hardware Attacks"
+type: software
+authors:
+  - given-names: Ans
+    family-names: Sohail
+    affiliation: "Faculty of Information Technology, University of Central Punjab, Lahore, Pakistan"
+    email: L1F22BSCS0005@ucp.edu.pk
+  - given-names: Faizan
+    family-names: Aslam
+    affiliation: "Faculty of Information Technology, University of Central Punjab, Lahore, Pakistan"
+    email: L1F22BSCS0547@ucp.edu.pk
+  - given-names: Abdul
+    family-names: Muqueet
+    affiliation: "Faculty of Information Technology, University of Central Punjab, Lahore, Pakistan"
+    email: L1F22BSCS0012@ucp.edu.pk
+keywords:
+  - password hashing
+  - memory-hard functions
+  - Argon2id
+  - scrypt
+  - bcrypt
+  - threat model
+  - targeted guessing
+  - large language models
+  - GPU cracking
+  - cost model
+  - honeywords
+license: MIT
+repository-code: "https://github.com/ans-sq/memory-hardness-limits"
+year: 2026

@@ -1,0 +1,15 @@
+{
+  "exp": "A1/A2-5090",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "hashcat_version": "7.1.2",
+  "backend": "CUDA backend",
+  "timestamp_local": "2026-06-20 00:15:12",
+  "note": "rented flagship: deployed OWASP/iso (--speed-only) + canned -b raw hashes for the inversion.",
+  "pbkdf2_iso_extrapolation": {
+    "reason": "hashcat mode 10900 rejects 7-digit iteration counts (Token length exception -> 'No hashes loaded'), so iso250 (1.2M iters) and iso500 (2.0M iters) were unmeasurable directly.",
+    "method": "PBKDF2-HMAC-SHA256 throughput is exactly inversely proportional to iteration count; constant fit from the three clean measured points.",
+    "constant_iter_hps": 11216080000.0,
+    "fit_points": {"600000": 18722.0, "240000": 46696.0, "480000": 23350.0},
+    "derived": {"1200000": 9347.0, "2000000": 5608.0}
+  }
+}

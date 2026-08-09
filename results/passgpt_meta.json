@@ -1,0 +1,9 @@
+{
+  "exp": "G2-passgpt",
+  "model": "javirandor/passgpt-10characters",
+  "device": "cuda",
+  "samples_drawn": 12001280,
+  "unique_kept": 5000000,
+  "timestamp_local": "2026-06-21 09:54:28",
+  "caveat": "public PassGPT checkpoint trained on RockYou; possible overlap with held-out target -> optimistic bound."
+}

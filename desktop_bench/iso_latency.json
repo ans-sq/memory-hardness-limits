@@ -1,0 +1,211 @@
+{
+  "platform": {
+    "host": "big-boy",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "cores_logical": 12,
+    "os": "Linux 6.17.9-76061709-generic",
+    "python": "3.12.12"
+  },
+  "targets": {
+    "50": {
+      "hashchain": {
+        "params": {
+          "iterations": 240000
+        },
+        "label": "it=240k",
+        "median_ms": 52.59211201337166,
+        "median_ci_lo_ms": 50.529514905792894,
+        "median_ci_hi_ms": 55.70239278822535,
+        "rss_mib": 0.17578125,
+        "workset_bytes": 128
+      },
+      "bcrypt": {
+        "params": {
+          "cost": 10
+        },
+        "label": "cost=10",
+        "median_ms": 57.32669698772952,
+        "median_ci_lo_ms": 57.22165283586946,
+        "median_ci_hi_ms": 65.15122729906574,
+        "rss_mib": 0.03515625,
+        "workset_bytes": 4096
+      },
+      "scrypt": {
+        "params": {
+          "N": 16384,
+          "r": 8,
+          "p": 1
+        },
+        "label": "N=2^14,r=8",
+        "median_ms": 33.87060499517247,
+        "median_ci_lo_ms": 33.7409094798204,
+        "median_ci_hi_ms": 34.05396763191675,
+        "rss_mib": 16.1796875,
+        "workset_bytes": 16777216
+      },
+      "argon2id": {
+        "params": {
+          "m_kib": 24576,
+          "t": 3,
+          "p": 1
+        },
+        "label": "m=24MiB,t=3",
+        "median_ms": 49.51857900596224,
+        "median_ci_lo_ms": 48.08682095754193,
+        "median_ci_hi_ms": 58.799132593412345,
+        "rss_mib": 24.03515625,
+        "workset_bytes": 25165824
+      }
+    },
+    "100": {
+      "hashchain": {
+        "params": {
+          "iterations": 480000
+        },
+        "label": "it=480k",
+        "median_ms": 100.6876339961309,
+        "median_ci_lo_ms": 99.96449431346264,
+        "median_ci_hi_ms": 101.36417807443492,
+        "rss_mib": 0.17578125,
+        "workset_bytes": 128
+      },
+      "bcrypt": {
+        "params": {
+          "cost": 11
+        },
+        "label": "cost=11",
+        "median_ms": 114.26635200041346,
+        "median_ci_lo_ms": 114.19076653837692,
+        "median_ci_hi_ms": 116.43636873559416,
+        "rss_mib": 0.02734375,
+        "workset_bytes": 4096
+      },
+      "scrypt": {
+        "params": {
+          "N": 32768,
+          "r": 8,
+          "p": 1
+        },
+        "label": "N=2^15,r=8",
+        "median_ms": 76.35868899524212,
+        "median_ci_lo_ms": 75.62920396012487,
+        "median_ci_hi_ms": 77.70660882670198,
+        "rss_mib": 32.1796875,
+        "workset_bytes": 33554432
+      },
+      "argon2id": {
+        "params": {
+          "m_kib": 49152,
+          "t": 3,
+          "p": 1
+        },
+        "label": "m=48MiB,t=3",
+        "median_ms": 107.28569200728089,
+        "median_ci_lo_ms": 100.57366092587472,
+        "median_ci_hi_ms": 116.20285376047832,
+        "rss_mib": 48.03125,
+        "workset_bytes": 50331648
+      }
+    },
+    "250": {
+      "hashchain": {
+        "params": {
+          "iterations": 1200000
+        },
+        "label": "it=1200k",
+        "median_ms": 251.21079900418408,
+        "median_ci_lo_ms": 250.89706871367525,
+        "median_ci_hi_ms": 251.45813194176296,
+        "rss_mib": 0.1796875,
+        "workset_bytes": 128
+      },
+      "bcrypt": {
+        "params": {
+          "cost": 12
+        },
+        "label": "cost=12",
+        "median_ms": 228.62219001399353,
+        "median_ci_lo_ms": 228.53598480214714,
+        "median_ci_hi_ms": 228.73097231276915,
+        "rss_mib": 0.05078125,
+        "workset_bytes": 4096
+      },
+      "scrypt": {
+        "params": {
+          "N": 131072,
+          "r": 8,
+          "p": 1
+        },
+        "label": "N=2^17,r=8",
+        "median_ms": 315.08314301026985,
+        "median_ci_lo_ms": 311.3162919995375,
+        "median_ci_hi_ms": 317.4124896468122,
+        "rss_mib": 128.18359375,
+        "workset_bytes": 134217728
+      },
+      "argon2id": {
+        "params": {
+          "m_kib": 98304,
+          "t": 3,
+          "p": 1
+        },
+        "label": "m=96MiB,t=3",
+        "median_ms": 237.1446959732566,
+        "median_ci_lo_ms": 231.51950782485073,
+        "median_ci_hi_ms": 241.0683485075417,
+        "rss_mib": 96.03125,
+        "workset_bytes": 100663296
+      }
+    },
+    "500": {
+      "hashchain": {
+        "params": {
+          "iterations": 2000000
+        },
+        "label": "it=2000k",
+        "median_ms": 479.48461599298753,
+        "median_ci_lo_ms": 467.68296728405403,
+        "median_ci_hi_ms": 529.5624110854965,
+        "rss_mib": 0.1796875,
+        "workset_bytes": 128
+      },
+      "bcrypt": {
+        "params": {
+          "cost": 13
+        },
+        "label": "cost=13",
+        "median_ms": 457.69646897679195,
+        "median_ci_lo_ms": 457.0991072287143,
+        "median_ci_hi_ms": 460.68685097488867,
+        "rss_mib": 0.0546875,
+        "workset_bytes": 4096
+      },
+      "scrypt": {
+        "params": {
+          "N": 262144,
+          "r": 8,
+          "p": 1
+        },
+        "label": "N=2^18,r=8",
+        "median_ms": 669.8235469812062,
+        "median_ci_lo_ms": 663.4332531320979,
+        "median_ci_hi_ms": 686.7627460203943,
+        "rss_mib": 256.1796875,
+        "workset_bytes": 268435456
+      },
+      "argon2id": {
+        "params": {
+          "m_kib": 196608,
+          "t": 3,
+          "p": 1
+        },
+        "label": "m=192MiB,t=3",
+        "median_ms": 498.01121998461895,
+        "median_ci_lo_ms": 450.0207567376492,
+        "median_ci_hi_ms": 591.1151349362556,
+        "rss_mib": 192.02734375,
+        "workset_bytes": 201326592
+      }
+    }
+  }
+}

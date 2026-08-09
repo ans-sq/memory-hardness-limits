@@ -1,0 +1,13 @@
+class,gpu,name,mode,hps,hashcat_version,confidence,source,source_url,note
+consumer,RTX 4090,MD5,0,164100000000,6.2.6,high,Chick3nman RTX4090 benchmark gist,https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd,~$1600 MSRP
+consumer,RTX 4090,NTLM,1000,288500000000,6.2.6,high,Chick3nman RTX4090 benchmark gist,https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd,
+consumer,RTX 4090,SHA1,100,50638700000,6.2.6,high,Chick3nman RTX4090 benchmark gist,https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd,
+consumer,RTX 4090,SHA2-256,1400,21975500000,6.2.6,high,Chick3nman RTX4090 benchmark gist,https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd,
+consumer,RTX 4090,bcrypt-cost5-canned,3200,184000,6.2.6,high,Chick3nman RTX4090 benchmark gist,https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd,memory-hard: datacenter wins this row
+datacenter,H100 PCIe,MD5,0,87530600000,6.2.6,high,Chick3nman H100 PCIe benchmark gist,https://gist.github.com/Chick3nman/e1417339accfbb0b040bcd0a0a9c6d54,~$30k
+datacenter,H100 PCIe,NTLM,1000,158600000000,6.2.6,high,Chick3nman H100 PCIe benchmark gist,https://gist.github.com/Chick3nman/e1417339accfbb0b040bcd0a0a9c6d54,
+datacenter,H100 PCIe,SHA1,100,28050300000,6.2.6,high,Chick3nman H100 PCIe benchmark gist,https://gist.github.com/Chick3nman/e1417339accfbb0b040bcd0a0a9c6d54,
+datacenter,H100 PCIe,SHA2-256,1400,12200400000,6.2.6,high,Chick3nman H100 PCIe benchmark gist,https://gist.github.com/Chick3nman/e1417339accfbb0b040bcd0a0a9c6d54,
+datacenter,H100 PCIe,bcrypt-cost5-canned,3200,251500,6.2.6,high,Chick3nman H100 PCIe benchmark gist,https://gist.github.com/Chick3nman/e1417339accfbb0b040bcd0a0a9c6d54,memory-hard: datacenter wins this row
+consumer,RTX 5090,MD5,0,240000000000,7.x,low,Chick3nman RTX5090 FE early benchmark (community),https://x.com/Chick3nman512/status/1889102304717967739,Blackwell EARLY ESTIMATE - verify
+consumer,RTX 5090,NTLM,1000,420000000000,7.x,low,Chick3nman RTX5090 FE early benchmark (community),https://x.com/Chick3nman512/status/1889102304717967739,Blackwell EARLY ESTIMATE - verify

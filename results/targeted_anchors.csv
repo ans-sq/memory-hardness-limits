@@ -1,0 +1,6 @@
+model,scenario,user_type,budget,success,source
+passllm_pii,PassLLM-I PII-only,common_low,100,0.1254,usenixsec25-zou-yunkai
+passllm_pii,PassLLM-I PII-only,common_high,100,0.3163,usenixsec25-zou-yunkai
+targuess_III,PII+sister,normal,100,0.73,eprints.lancs.ac.uk/85017
+targuess_III,PII+sister,savvy,100,0.32,eprints.lancs.ac.uk/85017
+targuess_I,PII-only,normal,100,0.20,researchgate:305654413

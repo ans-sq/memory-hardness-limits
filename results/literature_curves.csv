@@ -1,0 +1,12 @@
+generator,guesses,type_coverage,note,source
+passgpt,1000000,0.0050,rockyou test <=10char,arxiv:2306.01545v2
+passgpt,10000000,0.0425,rockyou test <=10char,arxiv:2306.01545v2
+passgpt,100000000,0.1937,rockyou test <=10char,arxiv:2306.01545v2
+passgpt,1000000000,0.4186,rockyou test <=10char,arxiv:2306.01545v2
+passgan,1000000,0.00381,rockyou test <=10char,academia:PassGAN/arxiv:1709.00440
+passgan,10000000,0.02038,rockyou test <=10char,academia:PassGAN/arxiv:1709.00440
+passgan,100000000,0.06726,rockyou test <=10char,academia:PassGAN/arxiv:1709.00440
+passgan,10000000000,0.26036,rockyou test <=10char,academia:PassGAN/arxiv:1709.00440
+passgan,50000000000,0.342,rockyou test <=10char,academia:PassGAN/arxiv:1709.00440
+passevolve_baseline,20000,0.0202,rockyou holdout 100k static prompt,arxiv:2604.12601v1
+passevolve_evolved,20000,0.0848,rockyou holdout 100k LLM-evolved ensemble,arxiv:2604.12601v1

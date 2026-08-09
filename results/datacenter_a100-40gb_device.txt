@@ -1,0 +1,22 @@
+hashcat (v7.1.2) starting in backend information mode
+
+CUDA Info:
+==========
+
+CUDA.Version.: 13.0
+
+Backend Device ID #01
+  Name...........: NVIDIA A100-SXM4-80GB
+  Processor(s)...: 108
+  Preferred.Thrd.: 32
+  Clock..........: 1410
+  Memory.Total...: 81152 MB
+  Memory.Free....: 80727 MB
+  Memory.Unified.: 0
+  Local.Memory...: 163 KB
+  PCI.Addr.BDFe..: 0000:90:03.5
+
+clGetPlatformIDs(): CL_PLATFORM_NOT_FOUND_KHR
+
+nvmlDeviceGetFanSpeed(): Not Supported
+

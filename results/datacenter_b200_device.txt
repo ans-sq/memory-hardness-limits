@@ -1,0 +1,22 @@
+hashcat (v7.1.2) starting in backend information mode
+
+CUDA Info:
+==========
+
+CUDA.Version.: 13.0
+
+Backend Device ID #01
+  Name...........: NVIDIA B200
+  Processor(s)...: 148
+  Preferred.Thrd.: 32
+  Clock..........: 1965
+  Memory.Total...: 182631 MB
+  Memory.Free....: 182005 MB
+  Memory.Unified.: 0
+  Local.Memory...: 227 KB
+  PCI.Addr.BDFe..: 0002:00:00.2
+
+clGetPlatformIDs(): CL_PLATFORM_NOT_FOUND_KHR
+
+nvmlDeviceGetFanSpeed(): Not Supported
+

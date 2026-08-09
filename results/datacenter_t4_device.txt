@@ -1,0 +1,22 @@
+hashcat (v7.1.2) starting in backend information mode
+
+CUDA Info:
+==========
+
+CUDA.Version.: 13.0
+
+Backend Device ID #01
+  Name...........: Tesla T4
+  Processor(s)...: 40
+  Preferred.Thrd.: 32
+  Clock..........: 1590
+  Memory.Total...: 14912 MB
+  Memory.Free....: 14807 MB
+  Memory.Unified.: 0
+  Local.Memory...: 64 KB
+  PCI.Addr.BDFe..: 0000:00:00.7
+
+clGetPlatformIDs(): CL_PLATFORM_NOT_FOUND_KHR
+
+nvmlDeviceGetFanSpeed(): Not Supported
+

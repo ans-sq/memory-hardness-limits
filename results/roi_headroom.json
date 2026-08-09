@@ -1,0 +1,18 @@
+{
+  "latency_ms": 250,
+  "targeted_b": 100,
+  "price_usd_per_gpu_hour": 0.4,
+  "strong_scheme": "scrypt",
+  "weak_scheme": "PBKDF2",
+  "cost_strong_b100_usd": 7.262164124909223e-05,
+  "cost_weak_b100_usd": 1.571808050800836e-06,
+  "v_low": 1.0,
+  "v_med": 6.0,
+  "v_high": 30.0,
+  "headroom_strong_at_vmed": 82620.0,
+  "headroom_orders_strong_at_vmed": 4.9170851906405675,
+  "bstar_at_vlow": 1407462.839791787,
+  "bstar_at_vmed": 8444777.038750723,
+  "bstar_at_vhigh": 42223885.193753615,
+  "bstar_at_eps001": 14074.628397917872
+}

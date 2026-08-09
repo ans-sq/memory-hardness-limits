@@ -1,0 +1,11 @@
+{
+  "exp": "A1",
+  "hashcat_version": "7.1.2",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "platform": "linux (vast.ai rental)",
+  "python": "3.12.13",
+  "timestamp_local": "2026-06-19 15:58:30",
+  "backend": "CUDA backend (native Argon2 mode 34000)",
+  "argon2_mode": 34000,
+  "note": "hashcat --speed-only at OWASP + iso-latency params on a rented RTX 4090. 29/31 measured. PBKDF2 (mode 10900) iso250ms(1.2M iters) & iso500ms(2M iters) rejected by hashcat parser ('Token length exception' at >=7-digit iteration counts) -> filled by exact linear extrapolation (PBKDF2 H/s = 8.482e+09/iters, fit from 240k/480k/600k, +-1.7%). Raw verbatim output incl. the 2 nan rows kept in attacker_throughput_raw_4090.csv."
+}

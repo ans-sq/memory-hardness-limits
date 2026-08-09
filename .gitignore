@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.spl
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Local generated / large outputs (regenerable)
+When_Memory_Hardness_Stops_Mattering.docx
+results/passgpt_candidates.txt
+RESULTS_BRING_BACK*.zip
+desktop_bench.zip
+
+# Corpora and secrets (never commit)
+corpus/
+**/rockyou.txt
+vast_key
+vast_key.pub
+*.pem
+id_rsa*
+
+# OS
+.DS_Store
+Thumbs.db
