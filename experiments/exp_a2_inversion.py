@@ -166,12 +166,12 @@ def _plots(df):
         _grouped_bar(plt, sub, fast, "hps_per_usd_hr", "H/s per $/hr of rental (log)",
                      "Cost efficiency: hashes per dollar-hour\n(consumer wins by an even wider margin)",
                      os.path.join(FIGURES, "inversion_hps_per_dollar.png"))
-    # Figure 3: DEPLOYED password hashes at OWASP params (the paper-relevant comparison)
+    # Figure 3: deployed password hashes at the fixed deployment parameters (the paper-relevant comparison)
     deployed = ["bcrypt-cost12", "Argon2id-64MiB", "scrypt-2^15", "PBKDF2-600k"]
     dsub = df[df.name.isin(deployed)]
     if len(dsub):
         _grouped_bar(plt, dsub, deployed, "hps_per_usd_hr", "H/s per $/hr (log)",
-                     "Cost efficiency on DEPLOYED hashes at OWASP params\n(what defenders actually run; consumer vs datacenter)",
+                     "Cost efficiency on deployed password hashes\n(hashes per rental dollar-hour; consumer vs datacenter)",
                      os.path.join(FIGURES, "inversion_deployed_dollar.png"))
 
 

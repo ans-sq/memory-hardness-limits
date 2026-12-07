@@ -30,11 +30,17 @@ pdflatex main.tex && pdflatex main.tex   # 2nd pass resolves \cite / \ref
 No `bibtex` step: references are emitted as a manual `thebibliography` (numbered to
 match the `.docx`).
 
+IEEE numbers references in order of first citation. After adding or moving a citation,
+run `python3 reorder_refs.py --write` (it reads the generated `main.tex` and rewrites the
+`REFS` list in `../experiments/build_manuscript.py`), then rebuild both versions. The prose
+lives in both generators, so every text change must be made in `build_latex.py` and in
+`../experiments/build_manuscript.py`.
+
 ## Files
 
 - `build_latex.py`   — generator (prose + tables + bibliography, numbers from CSVs)
 - `main.tex`         — generated; do not edit by hand (edits are overwritten)
-- `main.pdf`         — compiled output (12 pp., two-column IEEE Access)
+- `main.pdf`         — compiled output (14 pp., two-column IEEE Access)
 - `ieeeaccess.cls`   — official IEEE Access class (wraps IEEEtran)
 - `IEEEtran.cls`     — IEEE base class (V1.8b, from CTAN `IEEEtran`)
 - `images/`          — Access header logos + bullet required by `ieeeaccess.cls`

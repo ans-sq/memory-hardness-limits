@@ -16,7 +16,7 @@ import numpy as np
 
 # import the data layer from the docx build
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "experiments"))
-from build_manuscript import load_stats, REFS, ORDER, DNAME, TITLE  # noqa: E402
+from build_manuscript import load_stats, REFS, ORDER, DNAME, TITLE, AI_DISCLOSURE, BIOS  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 S = load_stats()
@@ -91,6 +91,12 @@ def esc(s):
     return s
 
 
+def dep_label(name):
+    """Display name of a deployed-hash row of the inversion table."""
+    return {"bcrypt-cost12": "bcrypt", "Argon2id-64MiB": "Argon2id",
+            "scrypt-2^15": "scrypt", "PBKDF2-600k": "PBKDF2"}[name]
+
+
 def bibliography():
     out = ["\\begin{thebibliography}{99}"]
     for k, txt in REFS:
@@ -104,26 +110,25 @@ def bibliography():
 # --------------------------------------------------------------------------- #
 def abstract_text():
     return (
-        "Standards advise password-storage deployers to spend their per-login compute budget on "
-        "memory-hard hashing (Argon2id, scrypt) to blunt offline cracking. We ask when that advice "
-        "changes an attacker's outcome, and answer with two measured results. First, a 2026 hardware "
-        f"inversion: a consumer RTX~5090 reaches a first-party measured {T(S['md5_5090']/1e9)}~GH/s on "
-        f"MD5 and the RTX~4090 a corroborated {T(S['md5_4090']/1e9)}~GH/s, both above every datacenter "
-        f"accelerator we measured (L40S peak {T(S['md5_l40s_meas']/1e9)}~GH/s; H100 "
-        f"{T(S['md5_h100_meas']/1e9)}~GH/s), and at a roughly ten-fold lower rental price the consumer "
-        "card also wins cost-efficiency (\\$/hash) on all four deployed hashes at OWASP parameters, "
-        "because hashing rewards integer/bitwise throughput over the tensor cores AI accelerators are "
-        "priced for and consumer rental is far cheaper. Second, a threat-model-conditional cost model "
+        "Deployment guidance advises password-storage operators to spend their login compute budget on "
+        "memory-hard hashing (Argon2id, scrypt). We ask when that advice "
+        "changes an attacker's outcome and report two measured results. First, a 2026 hardware "
+        f"inversion: a consumer RTX~5090 reaches a measured {T(S['md5_5090']/1e9)}~GH/s on "
+        f"MD5 and the RTX~4090 a corroborated {T(S['md5_4090']/1e9)}~GH/s, above every datacenter "
+        "accelerator we measured, and, renting for a fraction of the price, the consumer "
+        "card also wins cost-efficiency on all four deployed password hashes, "
+        "because hashing rewards integer throughput, not the tensor cores AI accelerators are "
+        "priced for. Second, a threat-model-conditional cost model "
         "calibrated on that GPU: memory-hardness "
         "multiplies attacker cost by a near-constant factor in both regimes, but the operand differs. "
         "Against mass trawling it multiplies an astronomical guess count and decides feasibility; "
         "against low-budget targeted guessing by PII-conditioned language models (which crack "
         f"{int(round(S['passllm_lo']*100))}--{int(round(S['passllm_hi']*100))}\\% of users within 100 "
         "guesses) it multiplies a tiny per-account budget. We define a crossover budget "
-        "$B^*(\\varepsilon)$, the per-account budget below which the strongest and weakest "
+        "$B^*(\\varepsilon)$ below which the strongest and weakest "
         "OWASP-compliant schemes differ in cost by less than $\\varepsilon$. At 250~ms the gap stays "
-        f"under one US cent per account until roughly {I(S['bstar_250_001'])} guesses, and even when "
-        f"$\\varepsilon$ is the full underground value of an account (median near "
+        f"under one US cent per account until {I(S['bstar_250_001'])} guesses, and even at "
+        f"an account's full underground value (median near "
         f"\\${int(S['roi']['v_med'])}) $B^*$ stays in the millions, far above the targeted operating "
         "point. There the hash choice is immaterial and the binding controls are rate-limiting, "
         "lockout, honeywords, and MFA; against trawling, memory-hardness stays decisive and denies the "
@@ -152,8 +157,9 @@ def body():
       "raise the per-guess cost---adaptive hashing (bcrypt), then memory-hard functions (scrypt, "
       "Argon2id) that consume large, randomly addressed memory so the parallel hardware that makes "
       "guessing cheap is throttled by memory bandwidth rather than arithmetic " +
-      cite("scrypt", "argon2", "rfc9106") + ". Current guidance " + cite("nist", "owasp") +
-      " therefore treats memory-hard parameterisation as the primary offline control.")
+      cite("scrypt", "argon2", "rfc9106") + ". Current guidance asks for a salted hash with a cost factor "
+      "as high as practical " + cite("nist") + ", and the concrete parameter recommendations treat "
+      "memory-hard functions as the primary offline control " + cite("owasp", "rfc9106") + ".")
     A("We do not claim that memory-hardness is useless (against an attacker who must try billions of "
       "candidates it is decisive), nor that the trawling-versus-targeted distinction is new. That "
       "dichotomy is part of the canon: Florencio and Herley, Bonneau, and the online-guessing "
@@ -180,9 +186,9 @@ def body():
       "differ in attacker cost by less than $\\varepsilon$---and measure it on the consumer GPU. Our "
       "contributions are:")
     A("\\begin{itemize}")
-    A("\\item A measured 2026 hardware-inversion benchmark: consumer RTX~4090/5090 versus an eight-GPU "
+    A(f"\\item A measured 2026 hardware-inversion benchmark: consumer RTX~4090/5090 versus a {S['n_dc_word']}-GPU "
       "datacenter panel (T4, L4, A100, L40S, H100, H200, B200) on both raw INT32 hashes and the four "
-      "deployed password hashes at OWASP parameters, in raw H/s and in H/s per rental dollar.")
+      "password hashes at fixed deployment parameters, in raw H/s and in H/s per rental dollar.")
     A("\\item A two-regime cost model with a calibrated crossover budget $B^*(\\varepsilon)$, reported "
       "as a curve over $\\varepsilon$ and login-latency budget with the attacker modelled as choosing "
       "the cheaper of trawling and targeting---not a single magic constant.")
@@ -247,9 +253,10 @@ def body():
       cite("cash") + " optimise the defender's side of the same offline-cracking economics, and a recent "
       "empirical study quantifies Argon2's effect at fixed per-account attacker budgets " + cite("argon2eval") +
       "---all, like the original, presuming the large-budget trawling regime. We instead make the "
-      "per-account value that bounds the attacker explicit: underground-market measurements price a cracked "
-      "credential at a median near six dollars with a long tail to tens of dollars " +
-      cite("credprice", "cybermarket") + ", and it is that value, not a fixed cent, that determines when a "
+      "per-account value that bounds the attacker explicit: advertisements for stolen accounts on one "
+      "darkweb market asked a median of six dollars per item, with a long upper tail " +
+      cite("credprice") + ", accounts being a routinely traded category on underground forums " +
+      cite("cybermarket") + ", and it is that value, not a fixed cent, that determines when a "
       "hash upgrade could change the attacker's go/no-go decision. The broader password-economics "
       "and guessability literature " + cite("florencio", "herleyguide", "bonneau", "ur") + " frames the "
       "cost of passwords and how to measure guessing resistance but likewise treats the offline cost as "
@@ -282,6 +289,11 @@ def body():
       cite("migp") + ", which 2026 work extends into credential-extraction attacks on the "
       "compromised-credential-checking services themselves " + cite("c3extract") + " (see " +
       cite("pwsurvey") + " for a recent survey). "
+      "Work published in 2026 lowers the budget again: a $k$-nearest-neighbour model cracks 25\\% of "
+      "common users within 100 guesses from one leaked sister password " + cite("knnguess") +
+      ", knowing only a password's length raises a PII-based attacker's success within ten guesses by "
+      "47--82\\% " + cite("maskguess") + ", and a further model combines several kinds of personal and "
+      "population information to the same end " + cite("mdiguess") + ". "
       "The newest language-model attacks push this further: PassLLM " + cite("passllm") +
       f" reports cracking {int(round(S['passllm_lo']*100))}--{int(round(S['passllm_hi']*100))}\\% of "
       "common users within just 100 PII-conditioned guesses, LLM guessers now reconstruct the "
@@ -292,7 +304,7 @@ def body():
       "which, as we show, the hash's per-guess cost factor is multiplied by so few guesses that the "
       "strongest and weakest compliant scheme cost the attacker indistinguishable amounts. Honeywords " +
       cite("juels") + " and online throttling " + cite("nist") + " are the controls that actually bind "
-      "here, by capping the effective per-account budget rather than by raising per-guess cost.")
+      "here, by capping or exposing the attacker's guesses rather than by raising per-guess cost.")
     A("\\subsection{Hardware and the cost frontier}")
     A("The price of a guess is set by hardware. Low-cost parallel platforms have long undercut naive "
       "cost assumptions---energy-efficient bcrypt cracking on commodity SoCs and FPGAs " +
@@ -301,7 +313,7 @@ def body():
       "password hashing is bound by 32-bit integer and bitwise throughput, not the tensor-core and "
       "high-bandwidth-memory capacity that justifies a datacenter accelerator's price. The resulting "
       "2026 inversion---consumer flagships out-hashing datacenter cards both in raw throughput and, by "
-      "a wider margin, per rental dollar---has been noted in the trade press " + cite("tomshw") + " and "
+      "a wider margin, per rental dollar---has been noted in the trade press " + cite("tomshw", "hive") + " and "
       "corroborated by community benchmark suites " + cite("chick") + ", but to our knowledge has not "
       "been measured side-by-side and folded into a defender-facing cost model. We do both.")
     A("\\subsection{Positioning}")
@@ -345,8 +357,9 @@ def body():
       "trained on public leaks. Crucially, the attacker is rational and picks the regime that reaches "
       "its goal for least cost: trawling with a large shared budget, or targeting with a small "
       "per-account budget. We assume sound primitives and do not study phishing or implementation bugs. "
-      "Online defences (rate-limiting, lockout, honeywords " + cite("juels") + ", MFA) enter the model "
-      "as caps on the effective per-account budget.")
+      "Rate-limiting and lockout enter the model as caps on the per-account budget of online guessing; "
+      "honeywords " + cite("juels") + " and MFA act after an offline crack, by making the use of a "
+      "cracked password detectable or insufficient.")
     A("\\subsection{A taxonomy of guessing attacks}")
     A("The literature's attack families are usefully organised along three axes: breadth (one shared "
       "candidate stream against a whole file, versus a per-account stream), side information (none, "
@@ -386,8 +399,10 @@ def body():
       "is the conservative choice for the defender.")
     A("The threshold $\\varepsilon$ deserves an economic, not arbitrary, reading. A rational attacker "
       "pursues an account only while the cost of cracking it stays below the value $V$ it yields"
-      "---empirically the underground price of a credential, a median near six dollars with a working "
-      "range of roughly one to thirty dollars " + cite("credprice", "cybermarket", "blockiecon") + ". "
+      ", which we proxy by the underground price of a credential: advertisements on one darkweb market "
+      "asked a median of six dollars per account " + cite("credprice") + ", and earlier market reports "
+      "put cracked passwords between about one and thirty dollars " + cite("blockiecon") + ". We use six "
+      "dollars as the central value and one to thirty dollars as the working range. "
       "Reading $\\varepsilon$ as that per-account value $V$ turns $B^*(\\varepsilon)$ into a break-even "
       "point: below it, no hash upgrade can lift the attacker's per-account cost across $V$, so the "
       "upgrade changes no go/no-go decision. We therefore report $B^*(\\varepsilon)$ both at the "
@@ -406,17 +421,25 @@ def body():
       "space, with OWASP-2024 / RFC-9106 anchors (Argon2id $m$ up to 192~MiB at $t{=}3$, $p{=}1$; "
       "scrypt $N$ up to $2^{18}$, $r{=}8$; bcrypt cost 10--13; PBKDF2-HMAC-SHA-256 up to "
       "$2\\cdot10^{6}$ iterations). We treat 250~ms as the primary budget. Measurements use $\\ge$10 "
-      "repeats with fixed seeds and bootstrap confidence intervals.")
+      "repeats with fixed seeds and bootstrap confidence intervals. By an OWASP-compliant scheme we mean "
+      "one of the four schemes the cheat sheet lists " + cite("owasp") + "; at the 250 and 500~ms budgets "
+      "every calibrated operating point also meets its minimum parameters, whereas the 50 and 100~ms "
+      "points for PBKDF2 and scrypt fall below them and serve only as sensitivity cases.")
     A("\\subsection{Attacker throughput}")
     A("Attacker per-guess cost is measured on GPUs with hashcat " + cite("hashcat") + " using "
-      "\\texttt{--speed-only} at the deployed OWASP / iso-latency parameters---never hashcat's canned "
+      "\\texttt{--speed-only} at the deployment and iso-latency parameters---never hashcat's canned "
       "benchmark, whose default cost factors (e.g. bcrypt cost~5) overstate throughput by orders of "
       "magnitude. We measure bcrypt (mode 3200), PBKDF2-HMAC-SHA-256 (10900), scrypt (8900), and "
       "Argon2id using hashcat~7's native GPU kernel (mode 34000). The consumer anchor (EXP-A1) is a "
       "rented RTX~4090; the datacenter panel (EXP-A2) spans T4, L4, A100-40GB, L40S, H100, H200, and "
-      "B200 on a serverless GPU host. Two PBKDF2 points at $1.2\\cdot10^{6}$ and $2\\cdot10^{6}$ "
-      "iterations that hashcat's mode-10900 parser rejected (a 6-digit iteration-token cap in the "
-      "mode's parser) are filled by exact linear extrapolation (PBKDF2 throughput is inversely "
+      "B200 on a serverless GPU host. The hardware comparison fixes one deployment configuration per "
+      "scheme: bcrypt at cost~12, PBKDF2-HMAC-SHA-256 at 600{,}000 iterations, Argon2id at 64~MiB with "
+      "$t{=}3$ and $p{=}1$, and scrypt at $N{=}2^{15}$, $r{=}8$, $p{=}1$. The first three meet or exceed "
+      "the cheat sheet's minimums; the scrypt setting is lighter than its current minimum at that $N$ "
+      "($p{=}3$), and because $p$ repeats the same work at unchanged memory we expect it to scale every "
+      "card alike, although we did not measure it. Two PBKDF2 points at $1.2\\cdot10^{6}$ and $2\\cdot10^{6}$ "
+      "iterations that hashcat's mode-10900 parser rejected (a 6-digit iteration-token cap in "
+      "hashcat~7's parser, lifted in version 8.0.0 " + cite("hashcat8") + ") are filled by exact linear extrapolation (PBKDF2 throughput is inversely "
       "proportional to the iteration count; the GPU fit holds to $\\pm1.7\\%$ across the measured "
       "points) and are flagged as such in the released data. We independently verify the "
       "iteration-inverse law off the GPU with a single-threaded native-C benchmark calling OpenSSL's "
@@ -429,6 +452,10 @@ def body():
     A("Trawling curves (EXP-G1) come from rule-mangled dictionary, order-3 Markov, and PCFG generators " +
       cite("weir", "omen", "fla") + " trained on a 70\\% split of the RockYou leak " + cite("rockyou") +
       " and evaluated on a disjoint 30\\% held-out target, reported as Zipf-weighted account coverage. "
+      "The split is over distinct passwords (the two million most frequent), so no held-out password "
+      "appears in training, and account coverage weights each held-out password by the reciprocal of "
+      "its popularity rank, a Zipf model of account multiplicity " + cite("zipf") + " rather than the "
+      "leak's raw counts. "
       "We additionally generate a PassGPT " + cite("passgpt") + " candidate stream on the rented GPU "
       "and score its coverage locally at a matched budget; because that checkpoint is RockYou-trained, "
       "its coverage is treated as an optimistic bound (Section~\\ref{subsec:trawl}). Targeted curves "
@@ -442,7 +469,7 @@ def body():
       "First, such a measurement is circular: the hit-rate at a fixed budget is governed by the "
       "concentration one designs into the synthetic grammar, so the LLM merely recovers a distribution we "
       "chose, and the resulting yield reports the generator's calibration rather than any property of real "
-      "human behaviour, which is exactly the objection a reviewer would raise against it. Second, and "
+      "human behaviour. Second, and "
       "decisively, it would not move our result: $B^*(\\varepsilon)$ has the closed form "
       "$\\varepsilon/[(\\text{price}/3600)\\cdot(\\max_s 1/H_s-\\min_s 1/H_s)]$ and is provably invariant "
       "to the targeted success curve (Section~\\ref{subsec:bstar}). A first-party yield would change only "
@@ -453,16 +480,26 @@ def body():
     # ---- Experimental Setup ----
     A("\\section{Experimental Setup}\\label{sec:setup}")
     gpu = S["meta"]["gpu"]
+    R = S["rent"]
     A("Defender calibration runs on an Intel Core i7-1355U laptop (12 threads, 12~MiB L3, 15~GiB RAM) "
       "under Linux, using production libraries (hashlib/OpenSSL PBKDF2 and scrypt, bcrypt~4.x, "
-      f"argon2-cffi~25.x). Attacker measurements use hashcat~7.1.2: the consumer anchor on a rented "
-      f"{esc(gpu)} (CUDA backend, native Argon2), and the datacenter panel on serverless "
-      "A100/L40S/H100/H200/B200 instances. The RTX~5090 was additionally measured first-party "
+      f"argon2-cffi~25.x). Attacker measurements use hashcat~7.1.2: the consumer anchor on an "
+      f"{esc(gpu)} rented on the vast.ai marketplace (CUDA backend, native Argon2), and the "
+      f"{S['n_dc_word']}-card datacenter panel (T4, L4, A100-40GB, L40S, H100, H200, B200) on Modal's "
+      "serverless GPUs. The RTX~5090 was additionally measured first-party "
       "(hashcat~7.1.2, CUDA) on both deployed and canned hashes; the cited RTX~4090 raw-hash anchor is "
       "corroborated against public hashcat benchmark gists " + cite("chick") + " so no single run is "
       "load-bearing; the inversion itself is independently reported in the trade press " + cite("tomshw") +
-      ". The candidate-compression corpus is RockYou (disjoint 70/30 split). All raw CSVs and scripts "
-      "are released. The two-regime cost model prices the attacker's GPU at a round \\$0.40 per "
+      ". Rental prices are those in force when we measured (June 2026): "
+      f"\\${R['RTX 4090']:.2f} and \\${R['RTX 5090']:.2f} per hour for the RTX~4090 and RTX~5090 on the "
+      "vast.ai marketplace " + cite("vastai") + ", and "
+      f"\\${R['T4']:.2f} (T4), \\${R['L4']:.2f} (L4), \\${R['L40S']:.2f} (L40S), "
+      f"\\${R['A100-40GB']:.2f} (A100-40GB), \\${R['H100']:.2f} (H100), \\${R['H200']:.2f} (H200), and "
+      f"\\${R['B200']:.2f} (B200) per hour at Modal's list prices " + cite("modal") + ". The two sources "
+      "are different kinds of market, a peer marketplace and a managed serverless platform, so "
+      "Section~\\ref{subsec:inv} also states the per-dollar result as a break-even price that does not "
+      "depend on them. The candidate-compression corpus is RockYou (disjoint 70/30 split). All raw CSVs "
+      "and scripts are released. The two-regime cost model prices the attacker's GPU at a round \\$0.40 per "
       "GPU-hour; this is deliberately above the $\\approx$\\$0.30/hr consumer spot rate used for the "
       "per-dollar inversion, and is the conservative choice for the crossover, since a cheaper attacker "
       "only pushes $B^*$ further above the targeted operating point.")
@@ -476,7 +513,7 @@ def body():
           "H100/H200.", "fig:invraw"))
     A(fig("inversion_deployed_dollar.png",
           "Cost-efficiency (hashes per second per rental \\$/hr) on the four deployed password hashes "
-          "at OWASP parameters. The consumer RTX~4090 wins every scheme, including the memory-hard "
+          "at the deployment parameters. The consumer RTX~4090 wins every scheme, including the memory-hard "
           "ones.", "fig:invdollar"))
     A(f"On MD5, the canonical integer-bound hash, the consumer RTX~4090 reaches {T(S['md5_4090']/1e9)}~"
       f"GH/s and the RTX~5090 a first-party measured {T(S['md5_5090']/1e9)}~GH/s (hashcat~7.1.2, CUDA), "
@@ -487,8 +524,8 @@ def body():
       "accelerator outright on raw integer throughput. Second, even within the datacenter panel the "
       "Ada-generation L40S out-hashes the far costlier Hopper H100/H200, because hashing rewards integer "
       "ALUs over the tensor cores and HBM that justify a datacenter card's price. The economic gap is "
-      "larger still: at OWASP parameters the RTX~4090 wins cost-efficiency (\\$/hash) on all four "
-      "deployed password hashes, ranking first against the eight-GPU datacenter panel "
+      "larger still: at the deployment parameters the RTX~4090 wins cost-efficiency (\\$/hash) on all four "
+      "deployed password hashes, ranking first against the " + S["n_dc_word"] + "-GPU datacenter panel "
       f"(Fig.~\\ref{{fig:invdollar}}). On bcrypt-cost12 it delivers {I(S['dep_perdollar']['bcrypt']['rtx4090'])}~"
       f"H/s per rental dollar-hour versus {I(S['dep_perdollar']['bcrypt']['best_dc'])} for the best "
       f"datacenter card ({esc(S['dep_perdollar']['bcrypt']['best_dc_gpu'])}).")
@@ -496,10 +533,23 @@ def body():
       f"inversion: on Argon2id at 64~MiB the HBM datacenter cards lead in absolute H/s "
       f"({I(S['dep_raw']['argon2id']['best_dc'])}~H/s on the {esc(S['dep_raw']['argon2id']['best_dc_gpu'])} "
       f"versus {I(S['dep_raw']['argon2id']['rtx4090'])} on the RTX~4090), exactly because Argon2 is "
-      "bandwidth-bound and datacenter cards have more bandwidth. But the $\\sim$10$\\times$ rental-price "
-      f"gap means the consumer card still wins \\$/hash ({I(S['dep_perdollar']['argon2id']['rtx4090'])} "
+      "bandwidth-bound and datacenter cards have more bandwidth. But the A100, H100, H200, and B200 rent "
+      f"for {S['rent']['A100-40GB']/S['rent']['RTX 4090']:.0f} to "
+      f"{S['rent']['B200']/S['rent']['RTX 4090']:.0f} times the RTX~4090's price, so the consumer card "
+      f"still wins \\$/hash ({I(S['dep_perdollar']['argon2id']['rtx4090'])} "
       f"versus {I(S['dep_perdollar']['argon2id']['best_dc'])}~H/s per dollar-hour). Memory-hardness "
       "reclaims the raw crown for datacenter silicon; it does not reclaim the economics.")
+    A("Because the consumer and datacenter prices come from different kinds of provider "
+      "(Section~\\ref{sec:setup}), we also state the per-dollar result without them. A datacenter card "
+      "ties the RTX~4090 on a deployed hash only if it rents for less than its throughput ratio times "
+      f"the RTX~4090's price. The largest ratio in the panel is {S['be_ratio_max']:.2f} (the "
+      f"{esc(S['be_ratio_max_gpu'])} on {dep_label(S['be_ratio_max_name'])}), so no measured datacenter card "
+      f"priced above \\${S['be_price_max']:.2f} per hour matches a \\${S['rent']['RTX 4090']:.2f}-per-hour "
+      "RTX~4090 on any deployed hash. At the prices we used, each card would have to rent for "
+      f"{S['be_margin_min']:.1f} to {S['be_margin_max']:.1f} times less to tie, the closest being the "
+      f"{esc(S['be_margin_min_gpu'])} on {dep_label(S['be_margin_min_name'])}. The per-dollar inversion "
+      "therefore survives any repricing that leaves datacenter accelerators more than about three times "
+      "as expensive to rent as a consumer flagship.")
     A("The mechanism behind the inversion is architectural, which is why we expect it to persist. "
       "Unsalted and lightly-iterated hashing is a stream of 32-bit integer and bitwise operations with "
       "almost no memory traffic; its throughput tracks the number and clock of integer ALUs. Datacenter "
@@ -577,12 +627,13 @@ def body():
     A(table_bstar())
     A(f"Fig.~\\ref{{fig:bstar}}, Fig.~\\ref{{fig:tgcost}} and Table~\\ref{{tab:bstar}} give the central "
       f"result. At a 250~ms login budget the absolute cost gap between the strongest and weakest "
-      f"OWASP-compliant scheme stays under one cent per account until roughly {I(S['bstar_250_001'])} "
+      f"OWASP-compliant scheme stays under one cent per account until {I(S['bstar_250_001'])} "
       f"guesses (95\\% bootstrap CI {I(S['bstar_250_001_ci'][0])}--{I(S['bstar_250_001_ci'][1])}, "
       f"propagating throughput and rental-price uncertainty), and under ten cents until "
       f"{I(S['bstar_250_010'])}. PII-conditioned targeted attacks operate far below that: PassLLM cracks "
-      f"{int(round(S['passllm_lo']*100))}--{int(round(S['passllm_hi']*100))}\\% of users and TarGuess up "
-      f"to {int(round(S['targuess3_hi']*100))}\\% within 100 guesses " + cite("passllm", "targuess") +
+      f"{int(round(S['passllm_lo']*100))}--{int(round(S['passllm_hi']*100))}\\% of users within 100 guesses "
+      + cite("passllm") + ", and TarGuess, when it also holds one of the victim's other passwords, over "
+      f"{int(round(S['targuess3_hi']*100))}\\% of ordinary users " + cite("targuess") +
       ". In that regime every OWASP scheme costs the attacker essentially the same negligible amount "
       "(Fig.~\\ref{fig:tgcost})---so the hash choice does not change the rational attacker's go/no-go "
       "decision, and the defender's "
@@ -592,7 +643,7 @@ def body():
       f"light 50~ms hash pushes it out past {I(S['bstar_50_001'])}.")
     A("The same model recovers the trawling regime as the large-budget limit. Reaching 25\\% account "
       f"coverage against the whole file ($B(0.25)\\cdot N \\approx$ {T(S['cf_candidates_25']*1e6)} "
-      f"evaluations) costs the attacker about {T(S['ch250']['hashchain'])} core-hours against PBKDF2, "
+      f"evaluations) costs the attacker about {T(S['ch250']['hashchain'])} GPU-hours against PBKDF2, "
       f"{T(S['ch250']['bcrypt'])} against bcrypt, {T(S['ch250']['argon2id'])} against Argon2id, and "
       f"{T(S['ch250']['scrypt'])} against scrypt at 250~ms. Here the constant factor multiplies an "
       "astronomically large operand and the scheme choice decides feasibility---exactly the regime in "
@@ -605,7 +656,7 @@ def body():
       f"$b/H$ in both; what differs is the operand. A per-account gap below a cent (which it remains even "
       f"at trawling's larger $b$: reaching 25\\% coverage needs $\\approx${I(S['g_markov_25'])} "
       "guesses per account, still under $B^*$) is immaterial to a targeting attacker, yet the same gap "
-      "paid across all $N$ accounts is what turns a twelve-day PBKDF2 job into a multi-year scrypt one. "
+      "paid across all $N$ accounts is what turns a twelve-day PBKDF2 job into a year-and-a-half scrypt one. "
       "Collapsing both onto one aggregate number would hide precisely this operand difference, which is "
       "the object of study.")
     A("Two structural properties make $B^*$ turn on measurable inputs rather than on modelling choices. "
@@ -619,8 +670,8 @@ def body():
       "can read off hardware and rental prices without committing to any figure for attacker yield. It "
       "therefore isolates the hash-attributable cost and says nothing about coverage; the success CDF "
       "affects only the annotation of how much is already cracked at $B^*$ (the rational attacker "
-      f"reaches {int(round(S['bstar_250_001_succ']*100))}\\% there at 250~ms), and capping that coverage "
-      "is the job of the online controls, not of the hash. Second, a one-factor-at-a-time sweep "
+      f"reaches {int(round(S['bstar_250_001_succ']*100))}\\% there at 250~ms), and limiting what that "
+      "coverage is worth is the job of the controls around the hash, not of the hash. Second, a one-factor-at-a-time sweep "
       f"(Fig.~\\ref{{fig:tornado}}) moves $B^*$ between {I(S['bstar_sens_min'])} and "
       f"{I(S['bstar_sens_max'])} guesses per account, but almost all of that span is the defender's own "
       "login-latency choice, a design parameter that sets the regime rather than an uncertain input; the "
@@ -640,7 +691,7 @@ def body():
           "per-account value at stake. The credential-value band (\\$1--\\$30, median $\\approx$\\,\\$6) is "
           "shaded; even there $B^*$ stays millions of guesses above the targeted operating point "
           "($b\\approx100$).", "fig:roi", width="0.82\\linewidth"))
-    A("A reviewer will reasonably ask why the decision threshold is one cent. It need not be: "
+    A("Why should the decision threshold be one cent? It need not be: "
       "$\\varepsilon$ is most naturally read as the per-account value $V$ the attacker is chasing, and the "
       f"conclusion survives reading it that way (Fig.~\\ref{{fig:roi}}). At 250~ms the per-account cost of "
       f"attacking an account at the targeted operating point (100 guesses) is about "
@@ -678,8 +729,8 @@ def body():
       "scrypt-$2^{17}$ and Argon2id-96~MiB at the top at 250~ms.")
     A("\\item In the targeted regime, hold the hash at any compliant setting and convert the remaining "
       "budget into a lower effective per-account budget: rate-limiting, lockout, step-up MFA, and "
-      "honeywords " + cite("juels") + " for detection. These cap $b$ directly, which is what moves the "
-      "outcome.")
+      "honeywords " + cite("juels") + " for detection. These cap $b$ online and blunt the value of an offline "
+      "crack, which is what moves the outcome.")
     A("\\end{enumerate}")
     A(f"A worked example makes the asymmetry concrete. Take a one-million-account file at a 250~ms login "
       f"budget and contrast the strongest and weakest OWASP-compliant schemes on our measured RTX~4090"
@@ -711,7 +762,8 @@ def body():
       "population ($b\\approx10$--$100$) the lever remains the per-account budget, not the hash.")
     A("This implies a specific, conservative revision to the standards rather than a rejection of them. "
       "OWASP " + cite("owasp") + " and RFC~9106 " + cite("rfc9106") + " give a single memory-hard "
-      "recommendation without naming the threat it addresses. A threat-model-conditional version would "
+      "recommendation without naming the threat it addresses, and an IETF working-group draft raises "
+      "the Argon2id floor to 2~GiB on the same footing " + cite("kitten") + ". A threat-model-conditional version would "
       "(i) state explicitly that the memory parameter targets the trawling regime; (ii) require, "
       "alongside the hash, an online-control budget (rate-limit and lockout thresholds, MFA triggers) "
       "sized to the targeted regime, because no compliant hash addresses it; (iii) note that above the "
@@ -736,13 +788,15 @@ def body():
       "undercut GPU economics for fixed, arithmetic-bound hashes " + cite("malvoni") + ", and against "
       "PBKDF2 or salted SHA-256 a pipelined ASIC removes essentially all per-guess overhead, so a deployer "
       "who relies on a fast hash is exposed to a capital-expenditure attacker the GPU model does not "
-      "capture. This is less a gap in the two-regime conclusion than the other reason memory-hardness earns "
+      "capture. The barrier to that path is falling: hashcat~8 runs bcrypt on seven FPGA boards " +
+      cite("hashcat8") + ", and a 2026 framework reaches $1.6\\times10^{9}$ NT hashes per second on a "
+      "\\$199 board " + cite("bf2") + ". This is less a gap in the two-regime conclusion than the other reason memory-hardness earns "
       "its place in the trawling regime. Memory-hard functions were designed precisely to break "
       "custom-silicon economics: by forcing a large, randomly addressed working set per guess, scrypt " +
       cite("scrypt", "rfc7914") + " and Argon2 " + cite("argon2", "rfc9106") + " make any cracking ASIC "
       "provision expensive high-bandwidth memory on die, which negates the area-and-power advantage that "
       "makes ASICs cheap, and recent theory bounds the cumulative-memory cost such hardware must pay " +
-      cite("blockiholman", "imhfpebble", "trapdoormhf") + ". In the trawling regime, then, memory-hardness "
+      cite("blockiholman", "ddmhf26", "imhfpebble", "trapdoormhf") + ". In the trawling regime, then, memory-hardness "
       "does double duty: it raises the GPU attacker's per-dollar cost and it denies the CAPEX attacker the "
       "custom-silicon shortcut. That second role survives our entire argument---it is exactly why `keep a "
       "memory-hard hash against trawling' holds even against a nation-state---while remaining orthogonal to "
@@ -762,7 +816,10 @@ def body():
       cite("bernoulli") + " give per-candidate false-positive/false-negative guarantees rather than "
       "heuristic decoys. The known limitation is that an attacker who already knows a user's passwords at "
       "other sites can sometimes distinguish the decoys " + cite("honeyattack", "honeyefficacy") + ", which "
-      "is itself an argument for pairing honeywords with the reuse-aware online controls above. For the "
+      "is itself an argument for pairing honeywords with the reuse-aware online controls above. Adoption "
+      "is a second limitation: a 2026 study of 487 leaked credential databases found none that stored "
+      "honeywords " + cite("honeywild") + ", so the recommendation names an available control, not "
+      "current practice. For the "
       "targeted regime the payoff is qualitative but decisive: detection and deception convert an "
       "otherwise-undetectable offline compromise into a detectable online event---moving the outcome in a "
       "way a heavier hash, by our measurements, cannot.")
@@ -791,9 +848,18 @@ def body():
       "(hashcat~7.1.2, CUDA); its two heaviest PBKDF2 iso-points (1.2M and 2.0M iterations) are "
       "linearly extrapolated from the exact iteration-inverse law because hashcat's mode-10900 parser "
       "rejects 7-digit iteration counts. Defender latency is calibrated on one CPU and stated "
-      "relatively, not as production-absolute. Rental prices move, but the inversion is robust to "
-      "plausible ranges: a raw-throughput win combined with an order-of-magnitude price gap swamps the "
-      "rate choice.")
+      "relatively, not as production-absolute. Rental prices move, but the per-dollar inversion needs only "
+      "that datacenter cards stay more than about three times as expensive to rent as a consumer flagship "
+      "(Section~\\ref{sec:results}). All throughput was measured with hashcat~7.1.2. Version 8.0.0 "
+      "(October 2026) lets Argon2 use higher acceleration and accepts the long PBKDF2 iteration counts we "
+      "had to extrapolate, and version 8.1.0 (November 2026) reports a new scrypt kernel that runs mode "
+      f"8900 {S['hc81_lo']} to {S['hc81_hi']} times as fast on an RTX~4090 " + cite("hashcat8") +
+      ". We did not re-measure. Because scrypt is the scheme that sets the crossover, applying that "
+      "factor to our scrypt throughput would move $B^*$ at 250~ms and $\\varepsilon=\\$0.01$ from "
+      f"{I(S['bstar_250_001'])} to between {I(S['bstar_hc81'][0])} and {I(S['bstar_hc81'][1])} guesses, "
+      "further above the targeted operating point, and would narrow the trawling-regime gap between "
+      "scrypt and PBKDF2 by the same factor. The absolute figures we report for scrypt are therefore "
+      "upper bounds on its strength against an attacker with current software.")
     A("\\emph{Corpus.} The RockYou corpus is dated and English-skewed, so absolute coverage is "
       "corpus-specific even where the crossover conclusion is not. The PassGPT generator is the public "
       "10-character checkpoint trained on RockYou, so its coverage is scored as an explicit optimistic "
@@ -805,6 +871,25 @@ def body():
       "memory-hardness rather than from custom-silicon measurements. The closed-form crossover does "
       "not require them because it compares compliant schemes on identical hardware, but a "
       "quantitative ASIC cost model is a natural extension.")
+    A("\\emph{Scope of the immateriality claim.} The claim concerns the accounts that fall to the "
+      "first hundred or so side-information guesses; it does not say that an attacker who holds the file "
+      "stops there. Offline, nothing caps $b$: rate-limiting and lockout bind only the online form of "
+      "the attack " + cite("adminguide") + ", and a profit-seeking attacker keeps guessing an uncracked account for as long as the "
+      "next guess is worth more than it costs. Read at the account's value, the crossover gives the "
+      "depth at which the choice of hash changes the attacker's cost by as much as the account is "
+      f"worth, about {T(S['roi']['bstar_at_vmed'])} guesses per account at the \\$"
+      f"{S['roi']['v_med']:.0f} median (Section~\\ref{{subsec:roi}}). Beyond the early guesses the hash "
+      "therefore still decides how deep the attacker can afford to go on every remaining account, "
+      "which is the trawling logic applied one account at a time. The targeted result is narrower "
+      "and, we think, more useful: no compliant hash protects the users whose passwords fall early, "
+      "and for them the controls that help after a breach are those that make a cracked password "
+      "insufficient or its use detectable (MFA, honeywords, forced resets), and a second factor can "
+      "also be built to slow the offline search itself " + cite("tfaoffline") + ", while rate-limiting "
+      "and lockout address the same guesses made online. The account value is itself an advertised "
+      "per-item price from one market; stolen credentials are also sold through subscription channels "
+      "that price access to a stream of logs, not a single account " + cite("telegram") + ", which "
+      "lowers the marginal price of a credential and is one reason we report $B^*$ across the whole "
+      "one-to-thirty-dollar range.")
     A("\\emph{Cost-model scope.} The attacker cost we model is hash-verification time ($b/H$); it "
       "excludes the cost of generating candidates. For mass trawling that cost is amortised over the "
       "whole file and negligible per account, but for PII-conditioned LLM guessing the per-account "
@@ -820,8 +905,8 @@ def body():
       "CDFs, not regenerated guesses. RockYou (public since 2009) is used only as a benchmark "
       "distribution under disjoint train/test and is not redistributed. No live systems were attacked; "
       "all measurements are local benchmarks. The hardware-inversion finding is already public, so "
-      "disclosure is moot, and the defensive guidance is constructive. The study is IRB-exempt as it "
-      "involves no human subjects. All scripts, parameter grids, and raw result CSVs are released so the "
+      "disclosure is moot, and the defensive guidance is constructive. The study involves no human participants, no "
+      "personal data, and no interaction with third-party systems. All scripts, parameter grids, and raw result CSVs are released so the "
       "work can be reproduced or re-run on other hardware, at "
       "\\url{https://github.com/ans-sq/memory-hardness-limits} and archived at "
       "\\url{https://doi.org/10.5281/zenodo.21855911}.")
@@ -977,7 +1062,11 @@ def main():
         "\\graphicspath{{../figures/}{figures/}}\n"
         "\\emergencystretch=3em\n"
         "% long hyphenated URLs in the references must break at hyphens too\n"
-        "\\makeatletter\\g@addto@macro\\UrlBreaks{\\do\\-}\\makeatother\n")
+        "\\makeatletter\\g@addto@macro\\UrlBreaks{\\do\\-}\\makeatother\n"
+        "% ieeeaccess.cls: IEEEbiographynophoto uses a switch and a counter that the class\n"
+        "% never declares; declare them so biographies without photographs compile\n"
+        "\\makeatletter\\newif\\if@biographyTOCentrynotmade\\@biographyTOCentrynotmadetrue\n"
+        "\\@ifundefined{c@biography}{\\newcounter{biography}}{}\\makeatother\n")
     title = TITLE.replace("&", "\\&")
     authors = (
         "Ans Sohail", "Faizan Aslam", "Abdul Muqueet")
@@ -1010,8 +1099,13 @@ def main():
         "targeted guessing, threat model\n\\end{keywords}\n"
         "\\titlepgskip=-15pt\n"
         "\\maketitle\n")
-    doc = (preamble + front + "\n" + body() + "\n\n" + bibliography()
-           + "\n\\EOD\n\\end{document}\n")
+    ack = ("\\section*{Acknowledgment}\n"
+           + AI_DISCLOSURE.format(sec="Section~\\ref{sec:ethics}") + "\n")
+    # biographies are required for every author; photographs are optional
+    bios = "\n".join("\\begin{IEEEbiographynophoto}{" + n + "}\n" + t
+                     + "\n\\end{IEEEbiographynophoto}\n" for n, t in BIOS)
+    doc = (preamble + front + "\n" + body() + "\n\n" + ack + "\n" + bibliography()
+           + "\n" + bios + "\n\\EOD\n\\end{document}\n")
     doc = dedash(doc)
     out = os.path.join(HERE, "main.tex")
     with open(out, "w") as f:

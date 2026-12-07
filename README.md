@@ -1,6 +1,6 @@
 # The Limits of Memory-Hardness
 
-**A Threat-Model-Conditional Cost Analysis of Password Hashing against AI-Augmented and Custom Hardware Attacks**
+**A Threat-Model-Conditional Cost Analysis of Password Hashing against GPU-Accelerated and AI-Augmented Guessing Attacks**
 
 Ans Sohail, Faizan Aslam, Abdul Muqueet
 Faculty of Information Technology, University of Central Punjab, Lahore 54000, Pakistan
@@ -18,7 +18,7 @@ the paper can be regenerated from the released data on any machine.
   219 GH/s on MD5 and the RTX 4090 a corroborated 164 GH/s, both above every datacenter
   accelerator we measured (L40S peak 145 GH/s; H100 126 GH/s). At an order-of-magnitude
   lower rental price the consumer card also wins cost-efficiency ($/hash) on all four
-  deployed password hashes at OWASP parameters.
+  deployed password hashes at the fixed deployment parameters the paper states.
 - **A two-regime cost model.** Memory-hardness multiplies attacker cost by a
   near-constant factor in both regimes, but the operand differs. We define a crossover
   budget *B\*(ε)* and show that against low-budget targeted (PII/LLM) guessing the hash
@@ -61,6 +61,26 @@ the RockYou corpus (see `data/README.md`). Each `experiments/exp_*.py` writes th
 `results/` that the build then consumes; the GPU panel is driven from `scripts_gpu/` and
 the consumer-card runs from `desktop_bench/`.
 
+## Version 1.1.0 (December 2026)
+
+This version follows the pre-submission revision of the manuscript. No measurement was
+repeated and no file in `results/` changed. What changed:
+
+- The manuscript generators (`experiments/build_manuscript.py`, `paper_tex/build_latex.py`):
+  revised title, corrected statements and attributions, rental prices and a break-even
+  analysis computed from the existing CSVs, a scope paragraph, 71 references in order of
+  first citation, an acknowledgment of AI assistance, and author biographies.
+- `experiments/exp_a2_inversion.py`: the title of one figure
+  (`figures/inversion_deployed_dollar.png`), which no longer calls the fixed deployment
+  parameters "OWASP params" (the scrypt setting is below OWASP's minimum).
+- New helpers: `paper_tex/reorder_refs.py` (reference order) and
+  `paper_tex/make_overleaf_zip.sh` (the Overleaf bundle).
+
+All attacker throughput was measured with hashcat 7.1.2. hashcat 8.1.0 (30 November 2026)
+reports scrypt running 2.3 to 3.2 times faster on an RTX 4090; the measurements were not
+repeated with it, and the manuscript states the effect on its crossover budget as a
+limitation.
+
 ## Requirements
 
 - Python 3.11+ with the packages in `requirements.txt`
@@ -85,8 +105,8 @@ measurements are local benchmarks.
 
 ## Citation
 
-If you use this artifact, please cite the paper (see `CITATION.cff`, and the archived
-release DOI once minted).
+If you use this artifact, please cite the paper (see `CITATION.cff`). The archive is at
+https://doi.org/10.5281/zenodo.21855911, a DOI that resolves to the latest version.
 
 ## Licensing
 

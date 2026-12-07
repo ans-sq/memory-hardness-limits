@@ -1,7 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this artifact, please cite the paper below."
-title: "The Limits of Memory-Hardness: A Threat-Model-Conditional Cost Analysis of Password Hashing against AI-Augmented and Custom Hardware Attacks"
+title: "The Limits of Memory-Hardness: A Threat-Model-Conditional Cost Analysis of Password Hashing against GPU-Accelerated and AI-Augmented Guessing Attacks"
 type: software
+version: 1.1.0
+date-released: "2026-12-07"
 authors:
   - given-names: Ans
     family-names: Sohail

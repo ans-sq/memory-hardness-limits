@@ -1,13 +1,22 @@
 {
-  "title": "The Limits of Memory-Hardness: A Threat-Model-Conditional Cost Analysis of Password Hashing against AI-Augmented and Custom Hardware Attacks",
-  "description": "Reproducibility artifact for the paper. Contains the measurement pipeline, raw result CSVs (2026 consumer RTX 4090/5090 vs. an eight-GPU datacenter panel; iso-latency defender calibration; the two-regime cost model and crossover budget B*(eps); ROI grounding; and trawling compression curves), the figure and manuscript generators, and the IEEE Access LaTeX source. Every number, figure, and table in the paper regenerates from the released data.",
+  "title": "The Limits of Memory-Hardness: A Threat-Model-Conditional Cost Analysis of Password Hashing against GPU-Accelerated and AI-Augmented Guessing Attacks",
+  "description": "Reproducibility artifact for the paper. Contains the measurement pipeline, raw result CSVs (2026 consumer RTX 4090/5090 vs. a seven-GPU datacenter panel; iso-latency defender calibration; the two-regime cost model and crossover budget B*(eps); ROI grounding; and trawling compression curves), the figure and manuscript generators, and the IEEE Access LaTeX source. Every number, figure, and table in the paper regenerates from the released data. Version 1.1.0 (December 2026) follows the pre-submission revision of the manuscript (revised title, corrected statements, updated references); no measurement was repeated and the result files are unchanged. Throughput was measured with hashcat 7.1.2.",
   "upload_type": "software",
   "license": "MIT",
   "access_right": "open",
   "creators": [
-    { "name": "Sohail, Ans", "affiliation": "University of Central Punjab, Lahore, Pakistan" },
-    { "name": "Aslam, Faizan", "affiliation": "University of Central Punjab, Lahore, Pakistan" },
-    { "name": "Muqueet, Abdul", "affiliation": "University of Central Punjab, Lahore, Pakistan" }
+    {
+      "name": "Sohail, Ans",
+      "affiliation": "University of Central Punjab, Lahore, Pakistan"
+    },
+    {
+      "name": "Aslam, Faizan",
+      "affiliation": "University of Central Punjab, Lahore, Pakistan"
+    },
+    {
+      "name": "Muqueet, Abdul",
+      "affiliation": "University of Central Punjab, Lahore, Pakistan"
+    }
   ],
   "keywords": [
     "password hashing",
@@ -21,5 +30,6 @@
     "GPU cracking",
     "cost model",
     "honeywords"
-  ]
+  ],
+  "version": "1.1.0"
 }
